@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>★Executable Mania★ - Gestor de Cartuchos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      background-color: #e7b6b6;
+      color: #222222;
+      margin: 0;
+      padding: 15px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ventana {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: #f84141;
+      border: 2px solid #ff9494;
+      display: none;
+    }
+
+    .ventana.activa {
+      display: block;
+    }
+
+    /* Ventanas posteriores al inicio de sesión en rojo vino fuerte */
+    .ventana-menu {
+      background-color: #4a0606;
+      color: #ffffff;
+    }
+
+    .ventana-menu .area-principal h2,
+    .ventana-menu .campos-form label,
+    .ventana-menu .radio-grupo label {
+      color: #ffffff;
+    }
+
+    .barra-titulo {
+      background-color: #b87676;
+      color: #992e2e;
+      padding: 10px 14px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .contenido {
+      position: relative;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Fondo de las ventanas del menú (modo normal) */
+    .fondo-menu-capas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .fondo-menu-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.45;
+      display: block;
+    }
+
+    /* Capas apiladas exclusivas del modo especial (DXE) */
+    .capas-dxe {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .capa-dxe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .capa-dxe-base {
+      z-index: 1;
+    }
+
+    .capa-dxe-piso {
+      z-index: 2;
+      opacity: 0.75;
+    }
+
+    .capa-dxe-techo {
+      z-index: 3;
+      opacity: 0.65;
+    }
+
+    body.modo-alterno .fondo-menu-img {
+      display: none;
+    }
+
+    body.modo-alterno .capas-dxe {
+      display: block;
+    }
+
+    .contenido-sobre-fondo {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Pantalla 1: Login intacta */
+    .login-con-fondo {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fondo-login-superior {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 260px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .fondo-login-superior img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      opacity: 0.5;
+      display: block;
+    }
+
+    .fondo-login-superior::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(248, 65, 65, 0.15) 0%, #f84141 100%);
+    }
+
+    .caja-login {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      margin: 15px auto;
+      text-align: center;
+    }
+
+    .logo-principal {
+      max-width: 100%;
+      width: 320px;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px auto;
+    }
+
+    .icono-simple {
+      font-size: 28px;
+      font-weight: bold;
+      border: 2px solid #cc0505;
+      background-color: #eeeeee;
+      color: #222222;
+      width: 64px;
+      height: 64px;
+      line-height: 60px;
+      margin: 0 auto 10px auto;
+    }
+
+    /* GIF animado en el panel sin cuadro ni fondo */
+    .gif-panel {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+      border: none;
+    }
+
+    .gif-panel img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #711a1a;
+      background-color: #ffffff;
+      color: #222222;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      border: 2px solid #ff9292;
+      background-color: #e6e6e6;
+      color: #ff0000;
+      cursor: pointer;
+    }
+
+    button.oscuro {
+      background-color: #333333;
+      color: #ffffff;
+    }
+
+    button:hover {
+      background-color: #5c0a0a;
+      color: #ffffff;
+    }
+
+    button.oscuro:hover {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .botones-fila {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Pantalla 2: Dashboard */
+    .panel-grid {
+      display: flex;
+      gap: 20px;
+      min-height: 260px;
+    }
+
+    .menu-lateral {
+      width: 190px;
+      flex-shrink: 0;
+      border-right: 2px solid #993b3b;
+      padding-right: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-lateral button {
+      width: 100%;
+      text-align: left;
+    }
+
+    .area-principal {
+      flex: 1;
+      text-align: center;
+      padding-top: 20px;
+    }
+
+    /* Pantalla 3: Registro */
+    .form-grid {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .cuadro-imagen {
+      width: 180px;
+      height: 180px;
+      flex-shrink: 0;
+      border: 2px dashed #555555;
+      background-color: #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: bold;
+      color: #555555;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 6px;
+      margin-bottom: 0;
+    }
+
+    .cuadro-imagen:hover {
+      background-color: #e2e2e2;
+    }
+
+    .cuadro-imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .campos-form {
+      flex: 1;
+      text-align: left;
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .radio-grupo {
+      margin-bottom: 16px;
+    }
+
+    .radio-grupo label {
+      display: inline-block;
+      font-weight: normal;
+      margin-right: 15px;
+    }
+
+    .radio-grupo input {
+      width: auto;
+      margin-bottom: 0;
+    }
+
+    .pie-botones {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    /* Pantalla 4: Buscar Juego (estilo lista tipo Spotify) */
+    .lista-spotify {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-spotify {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: #ffffff;
+      border: 2px solid #333333;
+      padding: 8px 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .item-spotify:hover {
+      background-color: #ececec;
+    }
+
+    .miniatura-spotify {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border: 1px solid #555555;
+      background-color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #555555;
+      overflow: hidden;
+    }
+
+    .miniatura-spotify img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .info-spotify {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nombre-spotify {
+      font-weight: bold;
+      font-size: 15px;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .genero-spotify {
+      font-size: 13px;
+      color: #555555;
+      margin-top: 2px;
+    }
+
+    /* Vista de detalle del juego */
+    .detalle-juego {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .detalle-imagen-contenedor {
+      width: 100%;
+      max-width: 420px;
+      height: 300px;
+      margin: 0 auto;
+      border: 2px solid #333333;
+      background-color: #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #555555;
+      overflow: hidden;
+    }
+
+    .detalle-imagen-contenedor img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detalle-info-abajo {
+      width: 100%;
+      max-width: 420px;
+      margin: 12px auto 0 auto;
+      text-align: left;
+    }
+
+    .detalle-nombre {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .detalle-genero {
+      font-size: 14px;
+      color: #ffd6d6;
+      margin: 4px 0 0 0;
+    }
+
+    /* Mensaje de retroalimentación */
+    .fondo-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background-color: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .popup {
+      width: 100%;
+      max-width: 320px;
+      background-color: #ffffff;
+      color: #222222;
+      border: 2px solid #333333;
+      text-align: center;
+    }
+
+    .popup-cuerpo {
+      padding: 20px;
+    }
+
+    /* === MODO ESPECIAL (DXE) - PALETA DE LAS PROFUNDIDADES === */
+    body.modo-alterno {
+      background-color: #09120b;
+    }
+
+    body.modo-alterno .ventana-menu {
+      background-color: #0d1f12;
+      border-color: #4f8a4b;
+    }
+
+    body.modo-alterno .ventana-menu .barra-titulo {
+      background-color: #19381d;
+      color: #c8f2c2;
+    }
+
+    body.modo-alterno .ventana-menu .menu-lateral {
+      border-right-color: #366e34;
+    }
+
+    body.modo-alterno .ventana-menu input,
+    body.modo-alterno .ventana-menu select {
+      border-color: #366e34;
+    }
+
+    body.modo-alterno .ventana-menu button {
+      border-color: #6ab05e;
+      background-color: #152e19;
+      color: #d7ffd1;
+    }
+
+    body.modo-alterno .ventana-menu button:hover {
+      background-color: #2b6129;
+      color: #ffffff;
+    }
+
+    body.modo-alterno .ventana-menu button.oscuro {
+      background-color: #0b1a0e;
+      color: #c8f2c2;
+    }
+
+    body.modo-alterno .ventana-menu button.oscuro:hover {
+      background-color: #214d20;
+      color: #ffffff;
+    }
+
+    body.modo-alterno .ventana-menu .item-spotify {
+      background-color: #122616;
+      border-color: #4f8a4b;
+    }
+
+    body.modo-alterno .ventana-menu .item-spotify:hover {
+      background-color: #1b3820;
+    }
+
+    body.modo-alterno .ventana-menu .nombre-spotify {
+      color: #e6ffe2;
+    }
+
+    body.modo-alterno .ventana-menu .genero-spotify {
+      color: #9ed498;
+    }
+
+    body.modo-alterno .ventana-menu .miniatura-spotify,
+    body.modo-alterno .ventana-menu .detalle-imagen-contenedor {
+      background-color: #102114;
+      border-color: #4f8a4b;
+      color: #9ed498;
+    }
+
+    body.modo-alterno .ventana-menu .detalle-genero {
+      color: #b7e8b2;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 10px;
+        align-items: flex-start;
+      }
+
+      .contenido {
+        padding: 15px;
+      }
+
+      .fondo-login-superior {
+        height: 215px;
+      }
+
+      .logo-principal {
+        width: 265px;
+      }
+
+      .panel-grid {
+        flex-direction: column;
+        gap: 15px;
+        min-height: auto;
+      }
+
+      .menu-lateral {
+        width: 100%;
+        border-right: none;
+        border-bottom: 2px solid #993b3b;
+        padding-right: 0;
+        padding-bottom: 15px;
+      }
+
+      body.modo-alterno .menu-lateral {
+        border-bottom-color: #366e34;
+      }
+
+      .menu-lateral button {
+        text-align: center;
+      }
+
+      .area-principal {
+        padding-top: 10px;
+      }
+
+      .form-grid {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .cuadro-imagen {
+        width: 100%;
+        max-width: 220px;
+        height: 180px;
+      }
+
+      .detalle-imagen-contenedor {
+        height: 240px;
+      }
+
+      .pie-botones {
+        justify-content: center;
+      }
+
+      .botones-fila button,
+      .pie-botones button {
+        flex: 1;
+        min-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Pantalla de Bienvenida (Login) -->
+  <div id="pantalla-login" class="ventana activa">
+    <div class="barra-titulo">
+      <span>★Executable Mania★</span>
+      <span>- □ ×</span>
+    </div>
+    <div class="contenido login-con-fondo">
+      <div class="fondo-login-superior">
+        <img
+          src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u225hv.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvdS83YTY4MTRiMy0zY2YyLTQ1MDMtYWExYy1jOTM0MDEwOWY4Y2UvdTIyNWh2LnBuZyJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTpmaWxlLmRvd25sb2FkIl19.New067oJWAmQ4sGLB5vXGl9l-725rtGcgfcsU1fSWFc"
+          alt="Fondo superior de inicio de sesión"
+        >
+      </div>
+
+      <div class="caja-login">
+        <img
+          src="https://static.wikia.nocookie.net/fridaynightfunking/images/1/19/EXEmaniaNewlogo.png/revision/latest?cb=20241209193604"
+          alt="★Executable Mania★"
+          class="logo-principal"
+        >
+        <p style="margin-top: 4px;">Inicia sesión para continuar</p>
+
+        <input type="text" id="usuario" placeholder="Usuario">
+        <input type="password" id="clave" placeholder="Contraseña">
+
+        <div class="botones-fila">
+          <button type="button" class="oscuro" onclick="iniciarSesion()">Iniciar Sesión</button>
+          <button type="button" onclick="limpiarLogin()">Salir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Menú Principal (Dashboard) -->
+  <div id="pantalla-dashboard" class="ventana ventana-menu">
+    <div class="barra-titulo">
+      <span class="titulo-ventana-menu">★Executable Mania★</span>
+      <span>- □ ×</span>
+    </div>
+    <div class="contenido">
+      <div class="fondo-menu-capas">
+        <img
+          class="fondo-menu-img"
+          src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u225j0.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvdS83YTY4MTRiMy0zY2YyLTQ1MDMtYWExYy1jOTM0MDEwOWY4Y2UvdTIyNWowLnBuZyJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTpmaWxlLmRvd25sb2FkIl19.nnkjqcmmxE1auP1i5ILN4fg3-6C8Fws0bSTjuKw3leI"
+          alt=""
+        >
+        <div class="capas-dxe">
+          <img
+            class="capa-dxe capa-dxe-base"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7r.png/v1/fill/w_1192,h_670,q_70,strp/sinkdepths_by_epilepsiahedgehog_dnl7n11-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN3IucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.gelBUZHyGve6QYep4HWlAIl4gVElhiEFdffaRUu_50c"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-piso"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7o.png/v1/fill/w_1280,h_720/sinkfloor_by_epilepsiahedgehog_dnl7n0o-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN28ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.cHa8lW6BH6y9-AQkl-LmmruBwDHb00iJK7eUyZ2FjpA"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-techo"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7n.png/v1/fill/w_1192,h_670/sinkceiling_by_epilepsiahedgehog_dnl7n0v-pre.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN24ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.Mt32lCRDxAZ6ETrYXcoHkA5TE9B9o65NBTN4okc-N5w"
+            alt=""
+          >
+        </div>
+      </div>
+
+      <div class="contenido-sobre-fondo">
+        <div class="panel-grid">
+          <div class="menu-lateral">
+            <button type="button" onclick="irPantalla('pantalla-dashboard')">Inicio</button>
+            <button type="button" onclick="abrirBuscador()">Mis Videojuegos</button>
+            <button type="button" onclick="irPantalla('pantalla-registro')">+ Registrar Juego</button>
+            <button type="button" onclick="abrirBuscador()">Buscar Juego</button>
+          </div>
+
+          <div class="area-principal">
+            <h2 id="titulo-bienvenida" style="margin-top: 0;">¡Bienvenido, Cartucho!</h2>
+            <div class="gif-panel">
+              <img
+                id="gif-bienvenida"
+                src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/e74ba232-4a66-4cab-8128-fd1b2fe807dc/dk433de-2457474f-dc2f-4f01-b66f-347f2187d4cc.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9lNzRiYTIzMi00YTY2LTRjYWItODEyOC1mZDFiMmZlODA3ZGMvZGs0MzNkZS0yNDU3NDc0Zi1kYzJmLTRmMDEtYjY2Zi0zNDdmMjE4N2Q0Y2MuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.9ppMBUOnIVXCljhjxFO7nD3pvza8L95fBYt7SGcz2JE"
+                alt="Animación de bienvenida"
+              >
+            </div>
+            <div style="margin-top: 25px;">
+              <button type="button" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Registro de Videojuegos -->
+  <div id="pantalla-registro" class="ventana ventana-menu">
+    <div class="barra-titulo">
+      <span class="titulo-ventana-menu">★Executable Mania★</span>
+      <span>- □ ×</span>
+    </div>
+    <div class="contenido">
+      <div class="fondo-menu-capas">
+        <img
+          class="fondo-menu-img"
+          src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u225j0.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvdS83YTY4MTRiMy0zY2YyLTQ1MDMtYWExYy1jOTM0MDEwOWY4Y2UvdTIyNWowLnBuZyJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTpmaWxlLmRvd25sb2FkIl19.nnkjqcmmxE1auP1i5ILN4fg3-6C8Fws0bSTjuKw3leI"
+          alt=""
+        >
+        <div class="capas-dxe">
+          <img
+            class="capa-dxe capa-dxe-base"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7r.png/v1/fill/w_1192,h_670,q_70,strp/sinkdepths_by_epilepsiahedgehog_dnl7n11-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN3IucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.gelBUZHyGve6QYep4HWlAIl4gVElhiEFdffaRUu_50c"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-piso"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7o.png/v1/fill/w_1280,h_720/sinkfloor_by_epilepsiahedgehog_dnl7n0o-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN28ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.cHa8lW6BH6y9-AQkl-LmmruBwDHb00iJK7eUyZ2FjpA"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-techo"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7n.png/v1/fill/w_1192,h_670/sinkceiling_by_epilepsiahedgehog_dnl7n0v-pre.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN24ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.Mt32lCRDxAZ6ETrYXcoHkA5TE9B9o65NBTN4okc-N5w"
+            alt=""
+          >
+        </div>
+      </div>
+
+      <div class="contenido-sobre-fondo">
+        <div class="form-grid">
+          <label for="input-imagen" class="cuadro-imagen" title="Toca para elegir una imagen">
+            <span id="texto-imagen">[ Tocar para subir imagen ]</span>
+            <img id="vista-previa" alt="Vista previa del juego">
+          </label>
+          <input
+            type="file"
+            id="input-imagen"
+            accept="image/*"
+            style="display: none;"
+            onchange="cargarImagen(event)"
+          >
+
+          <div class="campos-form">
+            <label for="nombre-juego">Nombre del Juego:</label>
+            <input type="text" id="nombre-juego" placeholder="Escribe el nombre">
+
+            <label for="genero">Género:</label>
+            <select id="genero">
+              <option value="">Selecciona...</option>
+              <option value="Acción">Acción</option>
+              <option value="Aventura">Aventura</option>
+              <option value="RPG">RPG</option>
+              <option value="Deportes">Deportes</option>
+            </select>
+
+            <label for="plataforma">Plataforma:</label>
+            <select id="plataforma">
+              <option value="">Selecciona...</option>
+              <option value="PC">PC</option>
+              <option value="Consola">Consola</option>
+              <option value="Móvil">Móvil</option>
+            </select>
+
+            <label>Estado:</label>
+            <div class="radio-grupo">
+              <label><input type="radio" name="estado" value="Jugando" checked> Jugando</label>
+              <label><input type="radio" name="estado" value="Terminado"> Terminado</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pie-botones">
+          <button type="button" class="oscuro" onclick="guardarJuego()">Guardar</button>
+          <button type="button" onclick="abrirBuscador()">Ver Lista</button>
+          <button type="button" onclick="irPantalla('pantalla-dashboard')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Buscar Juego / Lista estilo Spotify -->
+  <div id="pantalla-buscar" class="ventana ventana-menu">
+    <div class="barra-titulo">
+      <span class="titulo-ventana-menu">★Executable Mania★</span>
+      <span>- □ ×</span>
+    </div>
+    <div class="contenido">
+      <div class="fondo-menu-capas">
+        <img
+          class="fondo-menu-img"
+          src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u225j0.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvdS83YTY4MTRiMy0zY2YyLTQ1MDMtYWExYy1jOTM0MDEwOWY4Y2UvdTIyNWowLnBuZyJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTpmaWxlLmRvd25sb2FkIl19.nnkjqcmmxE1auP1i5ILN4fg3-6C8Fws0bSTjuKw3leI"
+          alt=""
+        >
+        <div class="capas-dxe">
+          <img
+            class="capa-dxe capa-dxe-base"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7r.png/v1/fill/w_1192,h_670,q_70,strp/sinkdepths_by_epilepsiahedgehog_dnl7n11-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN3IucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.gelBUZHyGve6QYep4HWlAIl4gVElhiEFdffaRUu_50c"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-piso"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7o.png/v1/fill/w_1280,h_720/sinkfloor_by_epilepsiahedgehog_dnl7n0o-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN28ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.cHa8lW6BH6y9-AQkl-LmmruBwDHb00iJK7eUyZ2FjpA"
+            alt=""
+          >
+          <img
+            class="capa-dxe capa-dxe-techo"
+            src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/u/7a6814b3-3cf2-4503-aa1c-c9340109f8ce/u22g7n.png/v1/fill/w_1192,h_670/sinkceiling_by_epilepsiahedgehog_dnl7n0v-pre.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii91LzdhNjgxNGIzLTNjZjItNDUwMy1hYTFjLWM5MzQwMTA5ZjhjZS91MjJnN24ucG5nIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.Mt32lCRDxAZ6ETrYXcoHkA5TE9B9o65NBTN4okc-N5w"
+            alt=""
+          >
+        </div>
+      </div>
+
+      <div class="contenido-sobre-fondo">
+        <!-- Vista de lista -->
+        <div id="vista-lista">
+          <input
+            type="text"
+            id="input-busqueda"
+            placeholder="Buscar por nombre o género..."
+            oninput="renderizarLista()"
+          >
+
+          <div id="lista-spotify" class="lista-spotify"></div>
+
+          <div class="pie-botones">
+            <button type="button" class="oscuro" onclick="irPantalla('pantalla-registro')">+ Registrar Juego</button>
+            <button type="button" onclick="irPantalla('pantalla-dashboard')">Volver</button>
+          </div>
+        </div>
+
+        <!-- Vista de detalle -->
+        <div id="detalle-juego" class="detalle-juego">
+          <div id="detalle-imagen-box" class="detalle-imagen-contenedor"></div>
+
+          <div class="detalle-info-abajo">
+            <p id="detalle-nombre" class="detalle-nombre"></p>
+            <p id="detalle-genero" class="detalle-genero"></p>
+          </div>
+
+          <div class="pie-botones" style="max-width: 420px; margin: 18px auto 0 auto;">
+            <button type="button" onclick="volverALista()">← Volver a la lista</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de Retroalimentación -->
+  <div id="fondo-popup" class="fondo-popup">
+    <div class="popup">
+      <div class="barra-titulo">
+        <span>★Executable Mania★</span>
+        <span style="cursor: pointer;" onclick="cerrarPopup()">×</span>
+      </div>
+      <div class="popup-cuerpo">
+        <div class="icono-simple" style="width: 48px; height: 48px; line-height: 44px; font-size: 20px;">✓</div>
+        <p id="mensaje-popup" style="font-weight: bold; margin: 10px 0 15px 0;"></p>
+        <button type="button" class="oscuro" onclick="cerrarPopup()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audios para inicio y cierre de sesión especial (DXE) -->
+  <audio id="audio-dxe-inicio" preload="auto">
+    <source src="sonic-exe-laugh.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="audio-dxe-salida" preload="auto">
+    <source src="sonic-exe-laugh.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    var USUARIO_ALTERNO = 'DXE';
+
+    var GIF_NORMAL = "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/e74ba232-4a66-4cab-8128-fd1b2fe807dc/dk433de-2457474f-dc2f-4f01-b66f-347f2187d4cc.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9lNzRiYTIzMi00YTY2LTRjYWItODEyOC1mZDFiMmZlODA3ZGMvZGs0MzNkZS0yNDU3NDc0Zi1kYzJmLTRmMDEtYjY2Zi0zNDdmMjE4N2Q0Y2MuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.9ppMBUOnIVXCljhjxFO7nD3pvza8L95fBYt7SGcz2JE";
+    var GIF_ALTERNO = "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/e74ba232-4a66-4cab-8128-fd1b2fe807dc/dgjhwo2-058f4e5d-84ab-4c9a-b60c-59bb4ce65759.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi9lNzRiYTIzMi00YTY2LTRjYWItODEyOC1mZDFiMmZlODA3ZGMvZGdqaHdvMi0wNThmNGU1ZC04NGFiLTRjOWEtYjYwYy01OWJiNGNlNjU3NTkuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.J4RjP4VyRhg972o8iuuINR6jziRupHx2kLcSSMpV9e0";
+
+    var juegos = [
+      {
+        nombre: 'Sonic Frontiers',
+        genero: 'Aventura',
+        plataforma: 'Consola',
+        estado: 'Terminado',
+        imagen: ''
+      }
+    ];
+
+    var imagenActual = '';
+
+    function reproducirAudio(id) {
+      var el = document.getElementById(id);
+      if (!el) {
+        return;
+      }
+      el.currentTime = 0;
+      var p = el.play();
+      if (p && p.catch) {
+        p.catch(function() {});
+      }
+    }
+
+    function aplicarTemaMenu(esAlterno) {
+      var titulo = document.getElementById('titulo-bienvenida');
+      var gifImg = document.getElementById('gif-bienvenida');
+      var barrasTitulo = document.querySelectorAll('.ventana-menu .titulo-ventana-menu');
+
+      if (esAlterno) {
+        document.body.classList.add('modo-alterno');
+        for (var i = 0; i < barrasTitulo.length; i++) {
+          barrasTitulo[i].textContent = 'Below The Dephts';
+        }
+        gifImg.src = GIF_ALTERNO;
+        titulo.textContent = '⨈𝘦𝚰ᶜʘ㎥𝘦 Ͳʘ 𝙃ʘ㎥𝘦';
+        reproducirAudio('audio-dxe-inicio');
+      } else {
+        document.body.classList.remove('modo-alterno');
+        for (var j = 0; j < barrasTitulo.length; j++) {
+          barrasTitulo[j].textContent = '★Executable Mania★';
+        }
+        gifImg.src = GIF_NORMAL;
+        titulo.textContent = '¡Bienvenido, Cartucho!';
+      }
+    }
+
+    function irPantalla(id) {
+      var ventanas = document.querySelectorAll('.ventana');
+      for (var i = 0; i < ventanas.length; i++) {
+        ventanas[i].classList.remove('activa');
+      }
+      document.getElementById(id).classList.add('activa');
+    }
+
+    function abrirBuscador() {
+      document.getElementById('vista-lista').style.display = 'block';
+      document.getElementById('detalle-juego').style.display = 'none';
+      document.getElementById('input-busqueda').value = '';
+      renderizarLista();
+      irPantalla('pantalla-buscar');
+    }
+
+    function mostrarPopup(texto) {
+      document.getElementById('mensaje-popup').textContent = texto;
+      document.getElementById('fondo-popup').style.display = 'flex';
+    }
+
+    function cerrarPopup() {
+      document.getElementById('fondo-popup').style.display = 'none';
+    }
+
+    function iniciarSesion() {
+      var user = document.getElementById('usuario').value.trim();
+      var pass = document.getElementById('clave').value.trim();
+      if (user === '' || pass === '') {
+        mostrarPopup('Ingresa usuario y contraseña.');
+        return;
+      }
+
+      var esAlterno = user.toLowerCase() === USUARIO_ALTERNO.toLowerCase();
+      aplicarTemaMenu(esAlterno);
+      irPantalla('pantalla-dashboard');
+    }
+
+    function cerrarSesion() {
+      if (document.body.classList.contains('modo-alterno')) {
+        reproducirAudio('audio-dxe-salida');
+      }
+      aplicarTemaMenu(false);
+      irPantalla('pantalla-login');
+    }
+
+    function limpiarLogin() {
+      document.getElementById('usuario').value = '';
+      document.getElementById('clave').value = '';
+    }
+
+    function cargarImagen(event) {
+      var archivo = event.target.files[0];
+      var vistaPrevia = document.getElementById('vista-previa');
+      var texto = document.getElementById('texto-imagen');
+
+      if (!archivo) {
+        return;
+      }
+
+      var lector = new FileReader();
+      lector.onload = function(e) {
+        imagenActual = e.target.result;
+        vistaPrevia.src = imagenActual;
+        vistaPrevia.style.display = 'block';
+        texto.style.display = 'none';
+      };
+      lector.readAsDataURL(archivo);
+    }
+
+    function guardarJuego() {
+      var nombre = document.getElementById('nombre-juego').value.trim();
+      var genero = document.getElementById('genero').value;
+      var plataforma = document.getElementById('plataforma').value;
+      var estadoSeleccionado = document.querySelector('input[name="estado"]:checked');
+      var estado = estadoSeleccionado ? estadoSeleccionado.value : 'Jugando';
+
+      if (nombre === '' || genero === '' || plataforma === '') {
+        mostrarPopup('Completa todos los campos del juego.');
+        return;
+      }
+
+      juegos.push({
+        nombre: nombre,
+        genero: genero,
+        plataforma: plataforma,
+        estado: estado,
+        imagen: imagenActual
+      });
+
+      document.getElementById('nombre-juego').value = '';
+      document.getElementById('genero').value = '';
+      document.getElementById('plataforma').value = '';
+      document.getElementById('input-imagen').value = '';
+      document.getElementById('vista-previa').src = '';
+      document.getElementById('vista-previa').style.display = 'none';
+      document.getElementById('texto-imagen').style.display = 'block';
+      imagenActual = '';
+
+      mostrarPopup('¡Juego guardado correctamente!');
+    }
+
+    function renderizarLista() {
+      var filtro = document.getElementById('input-busqueda').value.toLowerCase().trim();
+      var contenedor = document.getElementById('lista-spotify');
+      contenedor.innerHTML = '';
+
+      var encontrados = 0;
+
+      for (var i = 0; i < juegos.length; i++) {
+        var juego = juegos[i];
+        var coincide =
+          juego.nombre.toLowerCase().indexOf(filtro) !== -1 ||
+          juego.genero.toLowerCase().indexOf(filtro) !== -1;
+
+        if (!coincide) {
+          continue;
+        }
+
+        encontrados++;
+
+        var fila = document.createElement('div');
+        fila.className = 'item-spotify';
+        (function(indice) {
+          fila.onclick = function() {
+            verDetalleJuego(indice);
+          };
+        })(i);
+
+        var mini = document.createElement('div');
+        mini.className = 'miniatura-spotify';
+        if (juego.imagen) {
+          var imgMini = document.createElement('img');
+          imgMini.src = juego.imagen;
+          imgMini.alt = juego.nombre;
+          mini.appendChild(imgMini);
+        } else {
+          mini.textContent = '★';
+        }
+
+        var info = document.createElement('div');
+        info.className = 'info-spotify';
+
+        var titulo = document.createElement('div');
+        titulo.className = 'nombre-spotify';
+        titulo.textContent = juego.nombre;
+
+        var sub = document.createElement('div');
+        sub.className = 'genero-spotify';
+        sub.textContent = juego.genero;
+
+        info.appendChild(titulo);
+        info.appendChild(sub);
+
+        fila.appendChild(mini);
+        fila.appendChild(info);
+        contenedor.appendChild(fila);
+      }
+
+      if (encontrados === 0) {
+        var vacio = document.createElement('p');
+        vacio.style.textAlign = 'center';
+        vacio.style.color = '#ffffff';
+        vacio.textContent = 'No se encontraron juegos.';
+        contenedor.appendChild(vacio);
+      }
+    }
+
+    function verDetalleJuego(indice) {
+      var juego = juegos[indice];
+      var box = document.getElementById('detalle-imagen-box');
+      box.innerHTML = '';
+
+      if (juego.imagen) {
+        var imgGrande = document.createElement('img');
+        imgGrande.src = juego.imagen;
+        imgGrande.alt = juego.nombre;
+        box.appendChild(imgGrande);
+      } else {
+        box.textContent = '[ Sin imagen ]';
+      }
+
+      document.getElementById('detalle-nombre').textContent = juego.nombre;
+      document.getElementById('detalle-genero').textContent = juego.genero;
+
+      document.getElementById('vista-lista').style.display = 'none';
+      document.getElementById('detalle-juego').style.display = 'block';
+    }
+
+    function volverALista() {
+      document.getElementById('detalle-juego').style.display = 'none';
+      document.getElementById('vista-lista').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
