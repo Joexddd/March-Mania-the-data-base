@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XD - Una vida con quien quieres</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      background-color: #ff9e9e;
+      color: #222222;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ventana {
+      width: 100%;
+      max-width: 540px;
+      background-color: #f7e6e6;
+      border: 3px solid #222222;
+      box-shadow: 6px 6px 0px #222222;
+      padding: 18px;
+    }
+
+    .barra-titulo {
+      background-color: #222222;
+      color: #ffffff;
+      padding: 8px 10px;
+      font-weight: bold;
+      margin: -18px -18px 16px -18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 14px 0;
+      font-size: 22px;
+      text-align: center;
+      color: #1c1c1c;
+    }
+
+    .grupo-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 15px;
+      border: 2px solid #222222;
+      background-color: #ffffff;
+      color: #111111;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #ffd86b;
+      color: #111111;
+      border: 2px solid #222222;
+      box-shadow: 3px 3px 0px #222222;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ffe599;
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #222222;
+    }
+
+    .resultado {
+      display: none;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px dashed #222222;
+      text-align: center;
+    }
+
+    .resultado.visible {
+      display: block;
+    }
+
+    .resultado img {
+      display: block;
+      max-width: 100%;
+      width: 340px;
+      max-height: 360px;
+      object-fit: contain;
+      margin: 0 auto 14px auto;
+      border: 2px solid #222222;
+      background-color: #111111;
+    }
+
+    .remate {
+      font-size: 20px;
+      font-weight: bold;
+      color: #8b0000;
+      letter-spacing: 0.5px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="ventana">
+    <div class="barra-titulo">
+      <span>XD</span>
+    </div>
+
+    <h1>Una vida con quien quieres</h1>
+
+    <form id="formulario" class="grupo-campo">
+      <input
+        type="text"
+        id="cajaTexto"
+        placeholder="Escribe aquí..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Continuar</button>
+    </form>
+
+    <div id="resultado" class="resultado" aria-live="polite">
+      <img
+        src="https://i.pinimg.com/736x/b8/5a/ce/b85ace3d31fde87528647d35ff5a6e8d.jpg"
+        alt="Imagen sorpresa"
+      />
+      <div class="remate">que creias que podias XDDDDDDDDDDDDDD</div>
+    </div>
+  </div>
+
+  <script>
+    const formulario = document.getElementById("formulario");
+    const cajaTexto = document.getElementById("cajaTexto");
+    const resultado = document.getElementById("resultado");
+
+    formulario.addEventListener("submit", function (evento) {
+      evento.preventDefault();
+      const valor = cajaTexto.value.trim();
+      if (!valor) return;
+
+      resultado.classList.add("visible");
+    });
+  </script>
+</body>
+</html>
